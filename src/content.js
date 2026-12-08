@@ -1,7 +1,7 @@
 // Photos load from Base44 until you run "npm run photos" (see README), which copies them into this site.
 const B = "https://media.base44.com/images/public/6a25613186b01e1a2bbb56da/";
 // Set to true once you have put optimised photos in /public/img (see README: "npm run images").
-const USE_LOCAL_IMAGES = false;
+const USE_LOCAL_IMAGES = true;
 const L = (name, remote) => (USE_LOCAL_IMAGES ? `/img/${name}.webp` : remote);
 // BACP BADGE PLACEHOLDER
 // 1. Download your official badge from your BACP member account.
