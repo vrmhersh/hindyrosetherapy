@@ -1,0 +1,28 @@
+# Copies the site's photos from Base44 into this website (the same as running "npm run photos" on a computer).
+# To run it: GitHub > Actions > "Save photos" > Run workflow. It saves the photos and the website then rebuilds itself.
+# Run it again any time you change a photo in images-source/: it remakes the small versions in public/img.
+name: Save photos
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: save-photos
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Download the photos from Base44 (skipped if the site already uses its own copies) and make small versions
+        run: |
+          if grep -q "const USE_LOCAL_IMAGES = true;" src/content.js; then npm run images; else npm run photos; fi
+      - name: Save the photos into the website (it then rebuilds itself)
+        run: |
+          git config user.name "website-bot"
+          git config user.email "website-bot@users.noreply.github.com"
+          git add images-source public/img src/content.js
+          git diff --cached --quiet || (git commit -m "Save photos into the website" && git pull --rebase && git push)

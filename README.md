@@ -33,3 +33,6 @@ Each brand has its own folder in `public/` (`public/helen`, `public/hindy`) and 
 - `logo-mark.webp` is the round "HR" roundel in the header, `logo.webp` is the full logo in the footer.
 - `favicon.ico`, `favicon-32.png`, `icon-192.png` and `apple-touch-icon.png` are the browser-tab and phone home-screen icons. They are linked from `vite.config.js`.
 - To swap a logo, replace those files (keep the names) and redeploy.
+
+### Without a computer: let GitHub do it
+You can also copy the photos without installing anything. On GitHub open this repository, go to **Actions**, choose **Save photos** and click **Run workflow**. After a minute or two it saves the photos into `images-source/` and `public/img/`, switches the site over to them, and the website rebuilds itself. Run it again after replacing any photo in `images-source/`.
