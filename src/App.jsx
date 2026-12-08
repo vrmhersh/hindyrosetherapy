@@ -29,8 +29,16 @@ const Btn = ({ to, children, variant = "solid", ...p }) => (
 function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const { pathname } = useLocation();
-  useEffect(() => { setOpen(false); window.scrollTo(0, 0); }, [pathname]);
+  const { pathname, hash } = useLocation();
+  useEffect(() => {
+    setOpen(false);
+    // Links like /services#cbt jump to that section; everything else starts at the top of the page
+    const target = hash ? document.getElementById(hash.slice(1)) : null;
+    if (target) target.scrollIntoView(); else window.scrollTo(0, 0);
+    // Give each page its own browser-tab / search-result title
+    const t = { "/services": "Services", "/about": "About Me", "/contact": "Contact", "/privacy": "Privacy Notice" }[pathname];
+    document.title = t ? `${t} | ${brand.name} Therapy` : `${brand.name} | Therapist in Manchester & Online`;
+  }, [pathname, hash]);
   useEffect(() => {
     const f = () => setScrolled(window.scrollY > 20);
     f(); window.addEventListener("scroll", f, { passive: true });
@@ -43,9 +51,9 @@ function Header() {
         <Link to="/" className="logo">{brand.logoMark && <img className="logo-mark" src={brand.logoMark} alt="" width="44" height="44" />}<span>{brand.name}</span></Link>
         <nav className={`nav ${open ? "open" : ""}`}>
           {links.map(([to, t]) => <NavLink key={to} to={to} end className="navlink">{t}</NavLink>)}
-          <Link to="/contact" className="btn btn-solid btn-sm">Book a Consultation</Link>
+          <Link to="/contact" className="btn btn-solid btn-sm">Book a Free Consultation</Link>
         </nav>
-        <button className="burger" aria-label="Menu" onClick={() => setOpen(!open)}>{open ? <Icons.X /> : <Icons.Menu />}</button>
+        <button className="burger" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <Icons.X /> : <Icons.Menu />}</button>
       </div>
     </header>
   );
@@ -56,7 +64,8 @@ function Footer() {
     <footer className="footer"><div className="wrap foot-grid">
       <div>{brand.logo ? <img className="foot-logo" src={brand.logo} alt={`${brand.name} Therapy`} width="168" height="168" loading="lazy" /> : <h3 className="serif">{brand.name}</h3>}<p>Therapy that supports real change. Person Centred Therapy, CBT and EFT — in person in Manchester and online via Zoom.</p><BacpBadge /></div>
       <div><h4>Navigate</h4>{[["/", "Home"], ["/services", "Services"], ["/about", "About Me"], ["/contact", "Contact"]].map(([to, t]) => <Link key={to} to={to}>{t}</Link>)}</div>
-      <div><h4>Get in Touch</h4><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={`tel:${contact.tel}`}>{contact.phone}</a><a className="li" href={contact.linkedin} target="_blank" rel="noopener noreferrer"><Icons.Linkedin size={18} /> LinkedIn</a></div>
+      <div><h4>Get in Touch</h4><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={`tel:${contact.tel}`}>{contact.phone}</a>{contact.linkedin && <a className="li" href={contact.linkedin} target="_blank" rel="noopener noreferrer"><Icons.Linkedin size={18} /> LinkedIn</a>}</div>
+      <div className="foot-crisis"><p className="crisis"><b>Need urgent help?</b> I am not an emergency or crisis service. If you need support right now, call Samaritans free on <a href="tel:116123">116 123</a> (24 hours a day), call NHS <a href="tel:111">111</a> and choose the mental health option, or text SHOUT to 85258. If your life is at risk, call <a href="tel:999">999</a>.</p></div>
       <div className="legal"><span>© {new Date().getFullYear()} {brand.name} Therapy. All rights reserved.</span><Link to="/privacy">Privacy Notice</Link></div>
     </div></footer>
   );
@@ -91,32 +100,31 @@ function Home() {
         <p className="eyebrow light">{brand.name} · Therapist</p>
         <h1 className="serif">Therapy That Supports <span className="script">Real Change</span></h1>
         <p className="hero-sub">A warm, flexible and personalised approach to help you feel more like yourself again.</p>
-        <div className="btn-row"><Btn to="/contact">Start a Conversation</Btn><Btn to="/services" variant="ghost">Explore Services</Btn></div>
+        <div className="btn-row"><Btn to="/contact">Book a Free Consultation</Btn><Btn to="/services" variant="ghost">Explore Services</Btn></div>
       </div></section>
     <Badges />
     <Issues title="Whatever brings you here, you're welcome as you are" text="People come to therapy for all kinds of reasons, some pressing and some quietly persistent. You don't need to be in crisis to deserve support." />
     <section className="section"><div className="wrap">
-      <Reveal><p className="eyebrow">My Approach</p><h2 className="serif">Using scientifically proven & alternative methods</h2>
-        <p className="lead">Support for anxiety, depression, self-esteem, grief, stress and more.</p></Reveal>
+      <Reveal><p className="eyebrow">My Approach</p><h2 className="serif">What you can expect from working with me</h2></Reveal>
       <div className="principles">{principles.map(([t, d, src], i) => (
-        <Reveal key={t} delay={i * 80} className="principle"><img src={src} alt="" loading="lazy" />
+        <Reveal key={t} delay={i * 80} className="principle"><img src={src} alt="" width="96" height="96" loading="lazy" />
           <div><span className="num serif">0{i + 1}</span><h3 className="serif">{t}</h3><p>{d}</p></div></Reveal>))}</div>
     </div></section>
     <section className="section alt"><div className="wrap">
       <Reveal><p className="eyebrow">Core Services</p><h2 className="serif">Three ways we can work together</h2></Reveal>
       <div className="cards">{services.map((s, i) => (
-        <Reveal key={s.title} delay={i * 100} className="card"><img src={s.img} alt={s.title} loading="lazy" />
+        <Reveal key={s.title} delay={i * 100} className="card"><img src={s.img} alt="" loading="lazy" />
           <div className="card-body"><p className="eyebrow soft">{s.tag}</p><h3 className="serif">{s.title}</h3><p>{s.short}</p>
-            <Link to="/services" className="link">Learn More <Icons.ArrowRight size={18} /></Link></div></Reveal>))}</div>
+            <Link to={`/services#${s.id}`} className="link">Learn More <Icons.ArrowRight size={18} /></Link></div></Reveal>))}</div>
     </div></section>
     <section className="section dark curve"><div className="wrap read">
       <Reveal><p className="eyebrow light">Your Healing Journey</p><h2 className="serif">It's okay to not be okay. That's exactly where we begin.</h2>
         <p>Taking the first step toward therapy can feel overwhelming. You might be wondering if your concerns are "serious enough," or whether talking about your feelings will really make a difference. These are completely natural thoughts — and you're not alone in having them.</p>
         <p>What I want you to know is that there is no wrong reason to seek support. Whether you're navigating a major life change, working through past trauma, or simply feeling stuck, therapy provides a space where you can breathe, reflect, and begin to move forward.</p></Reveal>
       <div className="three">
-        <Reveal><h3 className="serif">How the Process Works</h3><p>We start with a no-pressure initial conversation — a chance for us to understand your goals and see if we're the right fit. From there, we build a personalized plan that evolves with you.</p></Reveal>
+        <Reveal><h3 className="serif">How the Process Works</h3><p>We start with a no-pressure initial conversation — a chance for us to understand your goals and see if we're the right fit. From there, we build a personalised plan that evolves with you.</p></Reveal>
         <Reveal delay={100}><h3 className="serif">What to Expect</h3><p>Each session is a collaborative space. There's no script, no judgment, and absolutely no pressure to share more than you're ready to. I meet you exactly where you are.</p></Reveal>
-        <Reveal delay={200}><h3 className="serif">Proven & Alternative Methods</h3><p>My approach blends evidence-based therapies like Person Centred Therapy and CBT with the integrative power of EFT — giving you both understanding and lasting release.</p></Reveal>
+        <Reveal delay={200}><h3 className="serif">Experience Behind the Work</h3><p>Alongside my practice I have extensive experience in grief counselling, and have spent hundreds of volunteer hours on the Manchester helpline for mental health crises.</p></Reveal>
       </div></div></section>
     <CTA title="Ready to take the first step?" text="You don't need to have everything figured out. You just need to be willing to begin. I'm here to walk alongside you — at your own pace, in your own time." label="Book a Free Consultation" note="No commitment required · Completely confidential" />
   </>);
@@ -128,15 +136,15 @@ function Services() {
       <p className="lead">Each service is designed to meet you exactly where you are. Whether you need a listening ear, practical tools for change, or the deeper release of EFT — there's a path forward.</p></Reveal></section>
     <Issues eyebrow="Areas of Support" title="What we can work on together" text="These are some of the things people most often bring to therapy. If yours isn't here, that doesn't mean it isn't welcome." />
     {services.map((s, i) => (
-      <section key={s.title} className={`section ${i === 1 ? "alt" : ""}`}><div className={`wrap split ${i % 2 ? "flip" : ""}`}>
-        <Reveal><img className="big" src={s.img} alt={s.title} loading="lazy" /></Reveal>
+      <section key={s.title} id={s.id} className={`section ${i === 1 ? "alt" : ""}`}><div className={`wrap split ${i % 2 ? "flip" : ""}`}>
+        <Reveal><img className="big" src={s.img} alt="" loading="lazy" /></Reveal>
         <Reveal delay={100}><p className="eyebrow soft iconrow"><Icon name={s.icon} />{s.tag}</p><h2 className="serif">{s.full || s.title}</h2><p className="lead">{s.long}</p>
-          <ul className="dots">{s.list.map((l) => <li key={l}>{l}</li>)}</ul><Btn to="/contact">Book a Session</Btn></Reveal>
+          <ul className="dots">{s.list.map((l) => <li key={l}>{l}</li>)}</ul><Btn to="/contact">Book a Free Consultation</Btn></Reveal>
       </div></section>))}
     <section className="section dark center"><div className="wrap">
       <Reveal><h2 className="serif">My Approach</h2><p className="lead">Every session is built on a foundation of these core principles.</p></Reveal>
       <div className="three icons">{approach.map(([i, t, d], k) => <Reveal key={t} delay={k * 100}><span className="gold"><Icon name={i} size={36} /></span><h3 className="serif">{t}</h3><p>{d}</p></Reveal>)}</div></div></section>
-    <CTA title="Not sure which service is right for you?" text="That's perfectly okay. Book a free consultation and we'll find the best path forward together." label="Start a Conversation" />
+    <CTA title="Not sure which service is right for you?" text="That's perfectly okay. Book a free consultation and we'll find the best path forward together." label="Book a Free Consultation" />
   </>);
 }
 
@@ -148,7 +156,7 @@ function About() {
     <Badges />
     <section className="section"><div className="wrap split">
       <Reveal><img className="big" src={img.office} alt="A warm and inviting therapy office" loading="lazy" /></Reveal>
-      <Reveal delay={100} className="read"><h2 className="serif">My Story</h2>{story.map((p) => <p key={p}>{p}</p>)}<a className="btn btn-outline" href={contact.linkedin} target="_blank" rel="noopener noreferrer"><Icons.Linkedin size={18} /> Connect on LinkedIn</a></Reveal></div></section>
+      <Reveal delay={100} className="read"><h2 className="serif">My Story</h2>{story.map((p) => <p key={p}>{p}</p>)}{contact.linkedin && <a className="btn btn-outline" href={contact.linkedin} target="_blank" rel="noopener noreferrer"><Icons.Linkedin size={18} /> Connect on LinkedIn</a>}</Reveal></div></section>
     <section className="section alt"><div className="wrap">
       <Reveal><h2 className="serif">Credentials & Experience</h2><p className="lead">Professional qualifications you can trust.</p></Reveal>
       <div className="cred-grid">{creds.map(([i, t, d], k) => (
@@ -156,7 +164,7 @@ function About() {
       {bacpBadge && <Reveal className="bacp-row"><BacpBadge /></Reveal>}</div></section>
     <section className="section dark"><div className="wrap"><Reveal><h2 className="serif">Values That Guide My Work</h2></Reveal>
       <div className="three">{values.map(([t, d], k) => <Reveal key={t} delay={k * 100}><h3 className="serif">{t}</h3><p>{d}</p></Reveal>)}</div></div></section>
-    <CTA title="Let's begin your journey together" text="I'd love to hear from you. Reach out for a free, no-obligation conversation about how I can support you." label="Get in Touch" />
+    <CTA title="Let's begin your journey together" text="I'd love to hear from you. Reach out for a free, no-obligation conversation about how I can support you." label="Book a Free Consultation" />
   </>);
 }
 
@@ -203,16 +211,17 @@ function Contact() {
           {status === "sent" && <p className="msg ok" role="status">Thank you — your message has been sent. I'll reply within 24 hours.</p>}
           {status === "bademail" && <p className="msg bad" role="alert">Please enter a valid email address, for example name@example.com.</p>}
           {status === "error" && <p className="msg bad" role="alert">Sorry, that didn't send. Please try again, or email {contact.email} directly.</p>}
-          <p className="note">All inquiries are completely confidential.</p>
+          <p className="note">All enquiries are completely confidential.</p>
         </form></Reveal>
       <Reveal delay={100} className="side">
         <div className="panel"><h3 className="serif">Contact Information</h3>
           {[["Mail", "Email", [contact.email]], ["Phone", "Phone", [contact.phone]], ["MapPin", "Location", ["Manchester", "In-person sessions"]],
             ["Video", "Online", ["Zoom Sessions", "Online therapy"]], ["Clock", "Hours", ["Flexible hours, afternoon and evening after work availability, please be in touch for more information"]]].map(([i, l, v]) => (
             <div className="info" key={l}><span className="gold"><Icon name={i} /></span><div><small>{l.toUpperCase()}</small>{v.map((x) => <p key={x}>{x}</p>)}</div></div>))}
-          <div className="info"><span className="gold"><Icons.Linkedin size={22} strokeWidth={1.5} /></span><div><small>LINKEDIN</small><p><a className="link-inline" href={contact.linkedin} target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p></div></div></div>
+          {contact.linkedin && <div className="info"><span className="gold"><Icons.Linkedin size={22} strokeWidth={1.5} /></span><div><small>LINKEDIN</small><p><a className="link-inline" href={contact.linkedin} target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p></div></div>}</div>
         <div className="panel outline"><h3 className="serif">What Happens Next?</h3>
           <ol><li><b>1.</b> I'll respond to your message within 24 hours.</li><li><b>2.</b> We'll schedule a brief, free phone consultation.</li><li><b>3.</b> Together, we'll determine the best path forward for you.</li></ol></div>
+        <div className="panel outline"><p className="crisis"><b>Need urgent help?</b> I am not an emergency or crisis service. If you need support right now, call Samaritans free on <a href="tel:116123">116 123</a> (24 hours a day), call NHS <a href="tel:111">111</a> and choose the mental health option, or text SHOUT to 85258. If your life is at risk, call <a href="tel:999">999</a>.</p></div>
       </Reveal>
     </div></section>
   );
@@ -221,7 +230,7 @@ function Contact() {
 function Privacy() {
   return (
     <section className="section page-top"><div className="wrap legal-page">
-      <h1 className="serif">Privacy Notice</h1><p className="updated">Last updated: October 2026</p>
+      <h1 className="serif">Privacy Notice</h1><p className="updated">Last updated: November 2026</p>
       <p style={{ marginTop: "1.5rem" }}>This privacy notice explains how {brand.name} ("I", "my") collects, uses and protects any personal information you provide when using this website and contact form. I am committed to ensuring that your privacy is protected. As a solo practitioner and data controller, I follow data protection law, including the UK General Data Protection Regulation (UK GDPR) and the Data Protection Act 2018.</p>
       <h2 className="serif">1. Information I collect</h2>
       <p>When you complete the contact form on this website, I collect:</p>
@@ -231,17 +240,19 @@ function Privacy() {
       <ul><li><b>Legitimate interests / contract preparation:</b> to respond to your direct request for information before potentially entering into a therapeutic contract.</li><li><b>Explicit consent / health care exemption:</b> messages sent through this form may disclose physical or mental health details (special category data). I process these with your explicit consent and within the ethical and professional duty of confidentiality.</li></ul>
       <h2 className="serif">3. How your information is handled and shared</h2>
       <p>Your information is treated with strict professional confidentiality. I do not sell, rent or trade your personal data. I only share data with essential service providers (data processors) needed to run this site and communicate with you:</p>
-      <ul><li><b>Website hosting and infrastructure:</b> Vercel (hosting) and Cloudflare (domain name and DNS)</li><li><b>Form handling and email:</b> Web3Forms (delivers contact form messages to me) and Google (Gmail)</li></ul>
+      <ul><li><b>Website hosting and infrastructure:</b> Vercel (hosting) and Cloudflare (domain name and DNS)</li><li><b>Form handling and email:</b> Web3Forms (delivers contact form messages to me) and Google (Gmail)</li><li><b>Visitor statistics:</b> Vercel Web Analytics (see section 4)</li><li><b>Fonts:</b> Google Fonts (see section 4)</li></ul>
       <p>All service providers are bound by security and confidentiality obligations.</p>
-      <h2 className="serif">4. Data retention</h2>
+      <h2 className="serif">4. Cookies, visitor statistics and fonts</h2>
+      <ul><li><b>Cookies:</b> this website does not set any cookies.</li><li><b>Visitor statistics:</b> I use Vercel Web Analytics to see how many people visit the site and which pages they view. It does not use cookies and the figures I see are anonymous and combined, so I cannot identify you from them.</li><li><b>Fonts:</b> the lettering on this site is supplied by Google Fonts. When a page loads, your browser requests the font files from Google, so Google receives your IP address as part of that request.</li></ul>
+      <h2 className="serif">5. Data retention</h2>
       <ul><li><b>Enquiries that do not proceed to therapy:</b> your form submission and our correspondence will be securely deleted 6 months after our last contact.</li><li><b>Enquiries that proceed to therapy:</b> your contact details become part of your active client file, kept in line with professional regulatory guidelines and insurance requirements (typically 5 to 7 years after therapy ends).</li></ul>
-      <h2 className="serif">5. Security</h2>
+      <h2 className="serif">6. Security</h2>
       <p>I use appropriate technical and administrative safeguards to prevent unauthorised access, disclosure or loss of your personal details. However, sending information over the public internet is never completely secure, so please avoid sending deeply sensitive clinical details through the website form.</p>
-      <h2 className="serif">6. Your rights</h2>
+      <h2 className="serif">7. Your rights</h2>
       <p>Under data protection law you have the right to:</p>
       <ul><li><b>Access:</b> ask for a copy of the personal information I hold about you</li><li><b>Rectification:</b> ask me to correct inaccurate or incomplete records</li><li><b>Erasure:</b> ask me to delete your enquiry details where there is no overriding legal or professional obligation to keep them</li><li><b>Withdraw consent:</b> withdraw your consent to be contacted at any time</li></ul>
       <p style={{ marginTop: "1rem" }}>To use any of these rights, please contact me using the details below.</p>
-      <h2 className="serif">7. Contact details</h2>
+      <h2 className="serif">8. Contact details</h2>
       <ul><li><b>Name:</b> {brand.name}</li><li><b>Professional membership:</b> MBACP (British Association for Counselling and Psychotherapy)</li><li><b>Email:</b> <a href={`mailto:${contact.email}`}>{contact.email}</a></li><li><b>Phone:</b> {contact.phone}</li><li><b>Location:</b> Manchester, UK</li></ul>
       <p style={{ marginTop: "1rem" }}>If you believe your data has been handled improperly, you also have the right to complain to the Information Commissioner's Office (ICO) at <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener noreferrer">ico.org.uk</a>.</p>
     </div></section>

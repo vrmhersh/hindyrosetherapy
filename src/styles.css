@@ -70,7 +70,7 @@ p+p{margin-top:1.1em}
 /* principles */
 .principles{display:grid;gap:2.2rem;margin-top:3.5rem}
 .principle{display:flex;gap:1.5rem;position:relative}
-.principle img{width:96px;height:96px;object-fit:cover;border-radius:22px;flex:none}
+.principle img{width:96px;height:96px;object-fit:cover;border-radius:22px;flex:none;border:1px solid var(--line);background:#f7efe3}
 .principle h3{font-size:1.5rem}.principle p{color:var(--muted);margin-top:.6rem}
 .num{position:absolute;top:-18px;left:96px;font-size:4rem;color:rgba(147,120,80,.12);pointer-events:none}
 @media(min-width:880px){.principles{grid-template-columns:1fr 1fr;gap:3rem 4rem}}
@@ -78,7 +78,7 @@ p+p{margin-top:1.1em}
 .cards{display:grid;gap:2rem;margin-top:3.5rem}
 .card{background:var(--bg);border-radius:var(--r);overflow:hidden;box-shadow:0 2px 18px rgba(60,40,20,.05);transition:transform .45s,box-shadow .45s}
 .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(60,40,20,.12)}
-.card img{width:100%;height:240px;object-fit:cover;transition:transform .8s}
+.card img{width:100%;height:240px;object-fit:cover;transition:transform .8s;background:#fbf6ee}
 .card:hover img{transform:scale(1.04)}
 .card{overflow:hidden}
 .card-body{padding:2rem}.card-body p:not(.eyebrow){color:var(--muted);margin-top:1rem}
@@ -89,7 +89,8 @@ p+p{margin-top:1.1em}
 @media(min-width:880px){.three{grid-template-columns:repeat(3,1fr);gap:3rem}}
 /* split */
 .split{display:grid;gap:3rem;align-items:center}
-.big{width:100%;border-radius:var(--r);aspect-ratio:4/3;object-fit:cover}
+.big{width:100%;height:auto;border-radius:var(--r);aspect-ratio:4/3;object-fit:cover}
+section[id]{scroll-margin-top:68px}
 .dots{list-style:none;padding:0;margin:1.8rem 0 2.2rem;display:grid;gap:.7rem}
 .dots li{display:flex;gap:.9rem;align-items:center;color:var(--muted)}
 .dots li:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold)}
@@ -159,3 +160,11 @@ input::placeholder,textarea::placeholder{color:#6b625b;opacity:1}
 .tags li svg{color:var(--gold);flex:none}
 .issues-note{text-align:center;color:var(--muted);margin-top:2.2rem}
 @media(min-width:760px){.issues{grid-template-columns:1fr 1fr}}
+
+/* urgent-help note (footer and contact page) */
+.crisis{font-size:.93rem;line-height:1.65;color:var(--muted)}.crisis b{color:var(--ink)}
+.crisis a{color:var(--gold);font-weight:600;text-decoration:underline}
+.foot-crisis{border-top:1px solid rgba(255,255,255,.12);padding-top:1.5rem}
+.footer .crisis{color:rgba(255,255,255,.82);max-width:80ch}.footer .crisis b{color:#fff}
+.footer .crisis a{display:inline;margin:0;color:var(--gold-light)}
+@media(min-width:880px){.foot-crisis{grid-column:1/-1}}
