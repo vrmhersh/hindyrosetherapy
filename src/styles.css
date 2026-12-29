@@ -168,3 +168,6 @@ input::placeholder,textarea::placeholder{color:#6b625b;opacity:1}
 .footer .crisis{color:rgba(255,255,255,.82);max-width:80ch}.footer .crisis b{color:#fff}
 .footer .crisis a{display:inline;margin:0;color:var(--gold-light)}
 @media(min-width:880px){.foot-crisis{grid-column:1/-1}}
+
+/* WhatsApp logo keeps its own green */
+.wa-ic{flex:none;display:block}

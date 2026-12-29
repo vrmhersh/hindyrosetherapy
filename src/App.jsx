@@ -7,6 +7,11 @@ import { Analytics } from "@vercel/analytics/react";
 
 const Icon = ({ name, size = 22 }) => { const I = Icons[name]; return I ? <I size={size} strokeWidth={1.5} /> : null; };
 
+// WhatsApp's green speech-bubble logo (used next to the WhatsApp number)
+const WhatsAppIcon = ({ size = 22 }) => (
+  <svg className="wa-ic" width={size} height={size} viewBox="0 0 24 24" fill="#25D366" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z" /></svg>
+);
+
 function Reveal({ children, className = "", delay = 0 }) {
   const ref = useRef(null);
   const [shown, setShown] = useState(false);
@@ -64,7 +69,7 @@ function Footer() {
     <footer className="footer"><div className="wrap foot-grid">
       <div>{brand.logo ? <img className="foot-logo" src={brand.logo} alt={`${brand.name} Therapy`} width="168" height="168" loading="lazy" /> : <h3 className="serif">{brand.name}</h3>}<p>Therapy that supports real change. Person Centred Therapy, CBT and EFT — in person in Manchester and online via Zoom.</p><BacpBadge /></div>
       <div><h4>Navigate</h4>{[["/", "Home"], ["/services", "Services"], ["/about", "About Me"], ["/contact", "Contact"]].map(([to, t]) => <Link key={to} to={to}>{t}</Link>)}</div>
-      <div><h4>Get in Touch</h4><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={`tel:${contact.tel}`}>{contact.phone}</a>{contact.linkedin && <a className="li" href={contact.linkedin} target="_blank" rel="noopener noreferrer"><Icons.Linkedin size={18} /> LinkedIn</a>}</div>
+      <div><h4>Get in Touch</h4><a href={`mailto:${contact.email}`}>{contact.email}</a><a href={`tel:${contact.tel}`}>{contact.phone}</a><a className="li" href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${contact.whatsapp}`}><WhatsAppIcon size={18} /> WhatsApp</a>{contact.linkedin && <a className="li" href={contact.linkedin} target="_blank" rel="noopener noreferrer"><Icons.Linkedin size={18} /> LinkedIn</a>}</div>
       <div className="foot-crisis"><p className="crisis"><b>Need urgent help?</b> I am not an emergency or crisis service. If you need support right now, call Samaritans free on <a href="tel:116123">116 123</a> (24 hours a day), call NHS <a href="tel:111">111</a> and choose the mental health option, or text SHOUT to 85258. If your life is at risk, call <a href="tel:999">999</a>.</p></div>
       <div className="legal"><span>© {new Date().getFullYear()} {brand.name} Therapy. All rights reserved.</span><Link to="/privacy">Privacy Notice</Link></div>
     </div></footer>
@@ -215,9 +220,11 @@ function Contact() {
         </form></Reveal>
       <Reveal delay={100} className="side">
         <div className="panel"><h3 className="serif">Contact Information</h3>
-          {[["Mail", "Email", [contact.email]], ["Phone", "Phone", [contact.phone]], ["MapPin", "Location", ["Manchester", "In-person sessions"]],
+          {[["Mail", "Email", [contact.email]], ["Phone", "Phone", [contact.phone]], ["WhatsApp", "WhatsApp", [contact.whatsapp]], ["MapPin", "Location", ["Manchester", "In-person sessions"]],
             ["Video", "Online", ["Zoom Sessions", "Online therapy"]], ["Clock", "Hours", ["Flexible hours, afternoon and evening after work availability, please be in touch for more information"]]].map(([i, l, v]) => (
-            <div className="info" key={l}><span className="gold"><Icon name={i} /></span><div><small>{l.toUpperCase()}</small>{v.map((x) => <p key={x}>{x}</p>)}</div></div>))}
+            <div className="info" key={l}>{i === "WhatsApp"
+              ? <><span><WhatsAppIcon /></span><div><small>WHATSAPP</small><p><a className="link-inline" href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">{v[0]}</a></p><p>Tap to send me a message</p></div></>
+              : <><span className="gold"><Icon name={i} /></span><div><small>{l.toUpperCase()}</small>{v.map((x) => <p key={x}>{x}</p>)}</div></>}</div>))}
           {contact.linkedin && <div className="info"><span className="gold"><Icons.Linkedin size={22} strokeWidth={1.5} /></span><div><small>LINKEDIN</small><p><a className="link-inline" href={contact.linkedin} target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p></div></div>}</div>
         <div className="panel outline"><h3 className="serif">What Happens Next?</h3>
           <ol><li><b>1.</b> I'll respond to your message within 24 hours.</li><li><b>2.</b> We'll schedule a brief, free phone consultation.</li><li><b>3.</b> Together, we'll determine the best path forward for you.</li></ol></div>
@@ -240,7 +247,7 @@ function Privacy() {
       <ul><li><b>Legitimate interests / contract preparation:</b> to respond to your direct request for information before potentially entering into a therapeutic contract.</li><li><b>Explicit consent / health care exemption:</b> messages sent through this form may disclose physical or mental health details (special category data). I process these with your explicit consent and within the ethical and professional duty of confidentiality.</li></ul>
       <h2 className="serif">3. How your information is handled and shared</h2>
       <p>Your information is treated with strict professional confidentiality. I do not sell, rent or trade your personal data. I only share data with essential service providers (data processors) needed to run this site and communicate with you:</p>
-      <ul><li><b>Website hosting and infrastructure:</b> Vercel (hosting) and Cloudflare (domain name and DNS)</li><li><b>Form handling and email:</b> Web3Forms (delivers contact form messages to me) and Google (Gmail)</li><li><b>Visitor statistics:</b> Vercel Web Analytics (see section 4)</li><li><b>Fonts:</b> Google Fonts (see section 4)</li></ul>
+      <ul><li><b>Website hosting and infrastructure:</b> Vercel (hosting) and Cloudflare (domain name and DNS)</li><li><b>Form handling and email:</b> Web3Forms (delivers contact form messages to me) and Google (Gmail)</li><li><b>Messaging:</b> WhatsApp (Meta), if you choose to message me there</li><li><b>Visitor statistics:</b> Vercel Web Analytics (see section 4)</li><li><b>Fonts:</b> Google Fonts (see section 4)</li></ul>
       <p>All service providers are bound by security and confidentiality obligations.</p>
       <h2 className="serif">4. Cookies, visitor statistics and fonts</h2>
       <ul><li><b>Cookies:</b> this website does not set any cookies.</li><li><b>Visitor statistics:</b> I use Vercel Web Analytics to see how many people visit the site and which pages they view. It does not use cookies and the figures I see are anonymous and combined, so I cannot identify you from them.</li><li><b>Fonts:</b> the lettering on this site is supplied by Google Fonts. When a page loads, your browser requests the font files from Google, so Google receives your IP address as part of that request.</li></ul>
@@ -253,7 +260,7 @@ function Privacy() {
       <ul><li><b>Access:</b> ask for a copy of the personal information I hold about you</li><li><b>Rectification:</b> ask me to correct inaccurate or incomplete records</li><li><b>Erasure:</b> ask me to delete your enquiry details where there is no overriding legal or professional obligation to keep them</li><li><b>Withdraw consent:</b> withdraw your consent to be contacted at any time</li></ul>
       <p style={{ marginTop: "1rem" }}>To use any of these rights, please contact me using the details below.</p>
       <h2 className="serif">8. Contact details</h2>
-      <ul><li><b>Name:</b> {brand.name}</li><li><b>Professional membership:</b> MBACP (British Association for Counselling and Psychotherapy)</li><li><b>Email:</b> <a href={`mailto:${contact.email}`}>{contact.email}</a></li><li><b>Phone:</b> {contact.phone}</li><li><b>Location:</b> Manchester, UK</li></ul>
+      <ul><li><b>Name:</b> {brand.name}</li><li><b>Professional membership:</b> MBACP (British Association for Counselling and Psychotherapy)</li><li><b>Email:</b> <a href={`mailto:${contact.email}`}>{contact.email}</a></li><li><b>Phone:</b> {contact.phone}</li><li><b>WhatsApp:</b> <a href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">{contact.whatsapp}</a></li><li><b>Location:</b> Manchester, UK</li></ul>
       <p style={{ marginTop: "1rem" }}>If you believe your data has been handled improperly, you also have the right to complain to the Information Commissioner's Office (ICO) at <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener noreferrer">ico.org.uk</a>.</p>
     </div></section>
   );

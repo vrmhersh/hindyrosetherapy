@@ -42,7 +42,8 @@ const brands = {
 };
 export const brand = brands[import.meta.env.VITE_BRAND] || brands.hindy;
 // LinkedIn links are hidden everywhere until the placeholder URL above is replaced with a real profile.
-export const contact = { email: brand.email, phone: "07930 259523", tel: "+447930259523", linkedin: brand.linkedin.includes("REPLACE-WITH") ? "" : brand.linkedin };
+// WhatsApp: "whatsapp" is the number as shown on the site, "whatsappUrl" opens a chat (wa.me + the number with no + or spaces).
+export const contact = { email: brand.email, phone: "07930 259523", tel: "+447930259523", whatsapp: "+44 7930 259 523", whatsappUrl: "https://wa.me/447930259523", linkedin: brand.linkedin.includes("REPLACE-WITH") ? "" : brand.linkedin };
 export const principles = [
   ["Tailored to You", "No two journeys are the same. Every session is shaped around your unique experiences, needs and pace of growth.", L("dew", B + "bab81f701_generated_37fe492d.png")],
   ["Confidential", "A warm, judgment-free space where your privacy is always protected and your story is always safe.", L("stone", B + "23da8ffa1_generated_7024e088.png")],
