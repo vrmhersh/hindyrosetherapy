@@ -171,3 +171,8 @@ input::placeholder,textarea::placeholder{color:#6b625b;opacity:1}
 
 /* WhatsApp logo keeps its own green */
 .wa-ic{flex:none;display:block}
+/* clickable rows on the Contact page (email, phone, WhatsApp) */
+a.info-link{color:inherit;text-decoration:none;border-radius:14px;margin-inline:-.7rem;padding:.55rem .7rem;margin-top:1.25rem;transition:background .25s}
+a.info-link:hover,a.info-link:focus-visible{background:rgba(147,120,80,.1)}
+a.info-link .info-main{color:var(--gold);font-weight:500}
+a.info-link:hover .info-main{text-decoration:underline}

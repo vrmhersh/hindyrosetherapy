@@ -220,11 +220,16 @@ function Contact() {
         </form></Reveal>
       <Reveal delay={100} className="side">
         <div className="panel"><h3 className="serif">Contact Information</h3>
-          {[["Mail", "Email", [contact.email]], ["Phone", "Phone", [contact.phone]], ["WhatsApp", "WhatsApp", [contact.whatsapp]], ["MapPin", "Location", ["Manchester", "In-person sessions"]],
-            ["Video", "Online", ["Zoom Sessions", "Online therapy"]], ["Clock", "Hours", ["Flexible hours, afternoon and evening after work availability, please be in touch for more information"]]].map(([i, l, v]) => (
-            <div className="info" key={l}>{i === "WhatsApp"
-              ? <><span><WhatsAppIcon /></span><div><small>WHATSAPP</small><p><a className="link-inline" href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer">{v[0]}</a></p><p>Tap to send me a message</p></div></>
-              : <><span className="gold"><Icon name={i} /></span><div><small>{l.toUpperCase()}</small>{v.map((x) => <p key={x}>{x}</p>)}</div></>}</div>))}
+          {/* Email, phone and WhatsApp rows are links: the whole row can be clicked or tapped */}
+          {[["Mail", "Email", [contact.email], `mailto:${contact.email}`], ["Phone", "Phone", [contact.phone], `tel:${contact.tel}`],
+            ["WhatsApp", "WhatsApp", [contact.whatsapp, "Tap to send me a message"], contact.whatsappUrl], ["MapPin", "Location", ["Manchester", "In-person sessions"]],
+            ["Video", "Online", ["Zoom Sessions", "Online therapy"]], ["Clock", "Hours", ["Flexible hours, afternoon and evening after work availability, please be in touch for more information"]]].map(([i, l, v, href]) => {
+            const inner = <><span className={i === "WhatsApp" ? "" : "gold"}>{i === "WhatsApp" ? <WhatsAppIcon /> : <Icon name={i} />}</span>
+              <div><small>{l.toUpperCase()}</small>{v.map((x, k) => <p key={x} className={href && k === 0 ? "info-main" : undefined}>{x}</p>)}</div></>;
+            return href
+              ? <a className="info info-link" key={l} href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{inner}</a>
+              : <div className="info" key={l}>{inner}</div>;
+          })}
           {contact.linkedin && <div className="info"><span className="gold"><Icons.Linkedin size={22} strokeWidth={1.5} /></span><div><small>LINKEDIN</small><p><a className="link-inline" href={contact.linkedin} target="_blank" rel="noopener noreferrer">Connect on LinkedIn</a></p></div></div>}</div>
         <div className="panel outline"><h3 className="serif">What Happens Next?</h3>
           <ol><li><b>1.</b> I'll respond to your message within 24 hours.</li><li><b>2.</b> We'll schedule a brief, free phone consultation.</li><li><b>3.</b> Together, we'll determine the best path forward for you.</li></ol></div>
